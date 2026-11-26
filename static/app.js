@@ -560,6 +560,7 @@ async function init() {
     if (state.currentStepIndex > 0) {
       state.currentStepIndex -= 1;
       renderStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
 
@@ -570,6 +571,7 @@ async function init() {
     if (state.currentStepIndex < state.kb.steps.length - 1) {
       state.currentStepIndex += 1;
       renderStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       submitEvaluation();
     }
