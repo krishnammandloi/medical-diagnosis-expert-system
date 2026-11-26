@@ -1,8 +1,71 @@
 /**
- * Frontend controller for the Medical Diagnosis Expert System (Phase 1).
- * Fetches the knowledge base from /api/knowledge-base, manages the multi-step
- * symptom questionnaire, and submits facts to /api/evaluate.
+ * Frontend controller for the Medical Diagnosis Expert System (Phase 2).
+ * Features:
+ * - Multi-step guided questionnaire with live completion counter
+ * - Presentation demo presets (populates facts & runs real inference)
+ * - Browsable Knowledge Base view (IF-THEN rules + category filter)
+ * - Visual "How the System Reasoned" pipeline + transparent Match Strength indicator
+ * - Print-friendly summary view
  */
+
+const DEMO_PRESETS = {
+  cold: {
+    fever: "none",
+    fatigue: "mild",
+    chills: false,
+    cough: "dry",
+    sore_throat: "mild",
+    nasal_symptoms: "runny_sneezing",
+    headache: "none",
+    sinus_pressure: false,
+    itchy_eyes: false,
+    nausea: false,
+    duration: "1_to_3_days",
+    severe_symptoms: [],
+  },
+  allergy: {
+    fever: "none",
+    fatigue: "none",
+    chills: false,
+    cough: "none",
+    sore_throat: "none",
+    nasal_symptoms: "runny_sneezing",
+    headache: "none",
+    sinus_pressure: false,
+    itchy_eyes: true,
+    nausea: false,
+    duration: "4_to_7_days",
+    severe_symptoms: [],
+  },
+  flu: {
+    fever: "moderate",
+    fatigue: "marked",
+    chills: true,
+    cough: "dry",
+    sore_throat: "mild",
+    nasal_symptoms: "none",
+    headache: "general",
+    sinus_pressure: false,
+    itchy_eyes: false,
+    nausea: false,
+    duration: "1_to_3_days",
+    severe_symptoms: [],
+  },
+  insufficient: {
+    fever: "none",
+    fatigue: "mild",
+    chills: false,
+    cough: "none",
+    sore_throat: "none",
+    nasal_symptoms: "none",
+    headache: "none",
+    sinus_pressure: false,
+    itchy_eyes: false,
+    nausea: false,
+    duration: "1_to_3_days",
+    severe_symptoms: [],
+  },
+};
 
 const state = {
   kb: null,
@@ -15,14 +78,20 @@ const els = {
   views: {
     home: document.getElementById("view-home"),
     questionnaire: document.getElementById("view-questionnaire"),
+    "knowledge-base": document.getElementById("view-knowledge-base"),
     results: document.getElementById("view-results"),
   },
   navLinks: document.querySelectorAll("[data-nav]"),
+  navResults: document.getElementById("nav-results"),
   globalError: document.getElementById("global-error"),
   btnStart: document.getElementById("btn-start"),
+  btnBrowseKb: document.getElementById("btn-browse-kb"),
+  btnKbStart: document.getElementById("btn-kb-start"),
+  presetButtons: document.querySelectorAll("[data-preset]"),
   stepCounter: document.getElementById("step-counter"),
   questionnaireHeading: document.getElementById("questionnaire-heading"),
   stepDescription: document.getElementById("step-description"),
+  answeredBadge: document.getElementById("answered-badge"),
   progressTrack: document.querySelector(".progress-track"),
   progressFill: document.getElementById("progress-fill"),
   form: document.getElementById("questionnaire-form"),
@@ -31,10 +100,15 @@ const els = {
   btnPrev: document.getElementById("btn-prev"),
   btnNext: document.getElementById("btn-next"),
   btnRestartMid: document.getElementById("btn-restart-mid"),
+  kbFilter: document.getElementById("kb-filter"),
+  kbRulesContainer: document.getElementById("kb-rules-container"),
+  btnPrint: document.getElementById("btn-print"),
   btnReviewAnswers: document.getElementById("btn-review-answers"),
   btnRestartResults: document.getElementById("btn-restart-results"),
   urgentBanner: document.getElementById("urgent-care-banner"),
   urgentText: document.getElementById("urgent-care-text"),
+  summaryMetrics: document.getElementById("summary-metrics"),
+  reasoningPipeline: document.getElementById("reasoning-pipeline"),
   matchedContainer: document.getElementById("matched-container"),
   factsSummary: document.getElementById("facts-summary"),
   unmatchedContainer: document.getElementById("unmatched-container"),
@@ -64,22 +138,90 @@ function switchView(viewName) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function updateAnsweredBadge() {
+  if (!state.kb) return;
+  const requiredQuestions = state.kb.questions.filter((q) => q.required);
+  const answeredCount = requiredQuestions.filter(
+    (q) => state.answers[q.fact] !== undefined && state.answers[q.fact] !== null
+  ).length;
+  els.answeredBadge.textContent = `${answeredCount} / ${requiredQuestions.length} required answered`;
+}
+
 function resetQuestionnaire() {
   state.currentStepIndex = 0;
   state.answers = { severe_symptoms: [] };
   state.lastResult = null;
+  els.navResults.disabled = true;
   els.stepError.classList.add("hidden");
   renderStep();
 }
 
-function formatFactValue(factKey, value) {
+function formatFactValue(value) {
   if (Array.isArray(value)) {
-    return value.length ? value.join(", ") : "None reported";
+    return value.length ? value.map((v) => v.replace(/_/g, " ")).join(", ") : "None reported";
   }
   if (typeof value === "boolean") {
     return value ? "Yes" : "No";
   }
   return String(value).replace(/_/g, " ");
+}
+
+function formatConditionSyntax(c) {
+  const val = Array.isArray(c.value) ? `[${c.value.join(", ")}]` : String(c.value);
+  return `${c.fact} ${c.operator.toUpperCase()} ${val}`;
+}
+
+function renderKnowledgeBase(categoryFilter = "all") {
+  if (!state.kb) return;
+  const rules = state.kb.rules.filter(
+    (r) => categoryFilter === "all" || r.category === categoryFilter
+  );
+
+  els.kbRulesContainer.innerHTML = "";
+  rules.forEach((rule) => {
+    const card = document.createElement("article");
+    card.className = "card kb-rule-card";
+
+    const coreList = rule.conditions
+      .map((c) => `<li>${c.label} <span class="muted">(<code>${formatConditionSyntax(c)}</code>)</span></li>`)
+      .join("");
+
+    const supList = (rule.supportingConditions || [])
+      .map((c) => `<li>${c.label} <span class="muted">(<code>${formatConditionSyntax(c)}</code>)</span></li>`)
+      .join("");
+
+    card.innerHTML = `
+      <div>
+        <span class="pill">${rule.id} &middot; ${rule.category}</span>
+        <h3>${rule.name}</h3>
+        <p class="muted">${rule.description}</p>
+      </div>
+      <div class="if-then-box">
+        <div><span class="if-then-keyword">IF</span> (all required conditions hold):</div>
+        <ul class="if-then-list">${coreList}</ul>
+        ${
+          supList
+            ? `<div><span class="if-then-keyword">AND OPTIONALLY</span> (increases alignment):</div>
+               <ul class="if-then-list">${supList}</ul>`
+            : ""
+        }
+        <div><span class="if-then-keyword">THEN</span> suggest educational pattern: <strong>${rule.name}</strong></div>
+      </div>
+    `;
+    els.kbRulesContainer.appendChild(card);
+  });
+}
+
+function populateKbFilter() {
+  if (!state.kb) return;
+  const categories = [...new Set(state.kb.rules.map((r) => r.category))];
+  els.kbFilter.innerHTML = '<option value="all">All Categories</option>';
+  categories.forEach((cat) => {
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = cat;
+    els.kbFilter.appendChild(opt);
+  });
 }
 
 function renderStep() {
@@ -153,6 +295,7 @@ function renderStep() {
         input.addEventListener("change", () => {
           state.answers[q.fact] = opt.value;
           fieldset.classList.remove("has-error");
+          updateAnsweredBadge();
         });
       }
 
@@ -167,6 +310,8 @@ function renderStep() {
     fieldset.appendChild(optionsList);
     els.questionsContainer.appendChild(fieldset);
   });
+
+  updateAnsweredBadge();
 }
 
 function validateCurrentStep() {
@@ -210,6 +355,7 @@ async function submitEvaluation() {
       throw new Error(data.error || "Unable to evaluate symptoms.");
     }
     state.lastResult = data;
+    els.navResults.disabled = false;
     renderResults(data);
     switchView("results");
   } catch (err) {
@@ -228,6 +374,58 @@ function renderResults(result) {
   } else {
     els.urgentBanner.classList.add("hidden");
   }
+
+  // Summary metrics
+  const factCount = Object.keys(result.workingMemory).length;
+  const topMatch = result.matchedRules[0];
+  els.summaryMetrics.innerHTML = `
+    <div class="metric-card">
+      <div class="metric-value">${factCount}</div>
+      <div class="metric-label">Facts in Working Memory</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">${result.summary.totalRulesEvaluated}</div>
+      <div class="metric-label">IF–THEN Rules Evaluated</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">${result.summary.matchedCount}</div>
+      <div class="metric-label">Rules Fired (Matched)</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value">${topMatch ? `${topMatch.matchStrength.score}%` : "Abstained"}</div>
+      <div class="metric-label">${topMatch ? `Top Alignment (${topMatch.id})` : "Insufficient Match"}</div>
+    </div>
+  `;
+
+  // Visual Reasoning Pipeline
+  const matchedNames = result.matchedRules.map((r) => `${r.id} (${r.name})`);
+  const unmatchedNames = result.unmatchedRules.map((r) => r.id);
+  els.reasoningPipeline.innerHTML = `
+    <div class="pipeline-stage">
+      <div class="pipeline-stage-num">Stage 1</div>
+      <h3>Facts Collected</h3>
+      <p>Validated ${factCount} questionnaire responses into Working Memory.</p>
+    </div>
+    <div class="pipeline-stage">
+      <div class="pipeline-stage-num">Stage 2</div>
+      <h3>Forward Chaining</h3>
+      <p>Checked all ${result.summary.totalRulesEvaluated} knowledge-base rules against Working Memory.</p>
+    </div>
+    <div class="pipeline-stage">
+      <div class="pipeline-stage-num">Stage 3</div>
+      <h3>Rule Filtering</h3>
+      <p><strong>${result.summary.matchedCount}</strong> matched; <strong>${result.summary.unmatchedCount}</strong> failed (${unmatchedNames.join(", ") || "none"}).</p>
+    </div>
+    <div class="pipeline-stage">
+      <div class="pipeline-stage-num">Stage 4</div>
+      <h3>Final Output</h3>
+      <p>${
+        result.insufficientInformation
+          ? "System abstained due to insufficient matching symptoms."
+          : `Ranked ${matchedNames.join(", ")} by rule-coverage score.`
+      }</p>
+    </div>
+  `;
 
   // Matched rules or insufficient info
   els.matchedContainer.innerHTML = "";
@@ -249,7 +447,7 @@ function renderResults(result) {
       card.className = "card match-card";
 
       const coreItems = rule.coreConditions
-        .map((c) => `<li class="passed">&#10003; ${c.label} (observed: <code>${formatFactValue(c.fact, c.actual)}</code>)</li>`)
+        .map((c) => `<li class="passed">&#10003; ${c.label} (observed: <code>${formatFactValue(c.actual)}</code>)</li>`)
         .join("");
 
       const supItems = rule.supportingConditions
@@ -261,6 +459,7 @@ function renderResults(result) {
         .join("");
 
       const stepsItems = rule.nextSteps.map((s) => `<li>${s}</li>`).join("");
+      const ms = rule.matchStrength;
 
       card.innerHTML = `
         <div class="match-card-header">
@@ -268,9 +467,21 @@ function renderResults(result) {
             <span class="pill">${rule.id} &middot; ${rule.category}</span>
             <h3>${rule.name}</h3>
           </div>
-          <span class="pill pill-success">Educational Pattern Match</span>
+          <span class="pill pill-success">${ms.tier}</span>
         </div>
         <p>${rule.educationalSummary}</p>
+
+        <div class="strength-box">
+          <div class="strength-header">
+            <span>Rule-Coverage Match Strength</span>
+            <span>${ms.score}% (${ms.coreMatched}/${ms.coreTotal} required, ${ms.supportingMatched}/${ms.supportingTotal} supporting)</span>
+          </div>
+          <div class="strength-bar-track">
+            <div class="strength-bar-fill" style="width: ${ms.score}%"></div>
+          </div>
+          <p class="strength-note">${ms.formulaNote}</p>
+        </div>
+
         <h4>Why this rule matched (IF-conditions):</h4>
         <ul class="condition-list">${coreItems}${supItems}</ul>
         <h4>General Educational Guidance:</h4>
@@ -285,7 +496,7 @@ function renderResults(result) {
   Object.entries(result.workingMemory).forEach(([key, val]) => {
     const item = document.createElement("div");
     item.className = "fact-item";
-    item.innerHTML = `<dt>${key.replace(/_/g, " ")}</dt><dd>${formatFactValue(key, val)}</dd>`;
+    item.innerHTML = `<dt>${key.replace(/_/g, " ")}</dt><dd>${formatFactValue(val)}</dd>`;
     els.factsSummary.appendChild(item);
   });
 
@@ -311,6 +522,8 @@ async function init() {
     const response = await fetch("/api/knowledge-base");
     if (!response.ok) throw new Error("Failed to load knowledge base.");
     state.kb = await response.json();
+    populateKbFilter();
+    renderKnowledgeBase();
     resetQuestionnaire();
   } catch (err) {
     showError("Could not initialize the expert system. Please ensure the server is running.");
@@ -318,12 +531,29 @@ async function init() {
 
   els.navLinks.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.disabled) return;
       switchView(btn.dataset.nav);
     });
   });
 
-  els.btnStart.addEventListener("click", () => {
-    switchView("questionnaire");
+  els.btnStart.addEventListener("click", () => switchView("questionnaire"));
+  els.btnBrowseKb.addEventListener("click", () => switchView("knowledge-base"));
+  els.btnKbStart.addEventListener("click", () => switchView("questionnaire"));
+
+  els.kbFilter.addEventListener("change", (e) => {
+    renderKnowledgeBase(e.target.value);
+  });
+
+  els.presetButtons.forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const presetKey = btn.dataset.preset;
+      const presetFacts = DEMO_PRESETS[presetKey];
+      if (!presetFacts) return;
+      state.answers = { ...presetFacts, severe_symptoms: [...presetFacts.severe_symptoms] };
+      state.currentStepIndex = state.kb ? state.kb.steps.length - 1 : 0;
+      renderStep();
+      await submitEvaluation();
+    });
   });
 
   els.btnPrev.addEventListener("click", () => {
@@ -345,9 +575,7 @@ async function init() {
     }
   });
 
-  els.btnRestartMid.addEventListener("click", () => {
-    resetQuestionnaire();
-  });
+  els.btnRestartMid.addEventListener("click", () => resetQuestionnaire());
 
   els.btnReviewAnswers.addEventListener("click", () => {
     state.currentStepIndex = 0;
@@ -358,6 +586,10 @@ async function init() {
   els.btnRestartResults.addEventListener("click", () => {
     resetQuestionnaire();
     switchView("questionnaire");
+  });
+
+  els.btnPrint.addEventListener("click", () => {
+    window.print();
   });
 }
 

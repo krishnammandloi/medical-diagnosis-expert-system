@@ -9,7 +9,7 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
+  <header class="site-header no-print">
     <div class="container header-inner">
       <div class="brand">
         <span class="brand-badge" aria-hidden="true">ES</span>
@@ -19,8 +19,10 @@
         </div>
       </div>
       <nav aria-label="Primary navigation" class="header-nav">
-        <button type="button" class="nav-link" data-nav="home">Home</button>
+        <button type="button" class="nav-link active" data-nav="home">Home</button>
         <button type="button" class="nav-link" data-nav="questionnaire">Assessment</button>
+        <button type="button" class="nav-link" data-nav="knowledge-base">Knowledge Base</button>
+        <button type="button" class="nav-link" data-nav="results" id="nav-results" disabled>Results</button>
       </nav>
     </div>
   </header>
@@ -36,7 +38,6 @@
   </div>
 
   <main id="main-content" class="container main-content" tabindex="-1">
-    <!-- Global Error Banner -->
     <div id="global-error" class="alert alert-warning hidden" role="alert"></div>
 
     <!-- HOME VIEW -->
@@ -54,6 +55,17 @@
           <button type="button" id="btn-start" class="btn btn-primary">
             Start Symptom Questionnaire
           </button>
+          <button type="button" id="btn-browse-kb" class="btn btn-secondary">
+            Browse Knowledge Base Rules
+          </button>
+        </div>
+
+        <div class="demo-presets no-print" aria-label="Presentation demo presets">
+          <span class="demo-presets-label">Quick Demo Cases (for presentation):</span>
+          <button type="button" class="btn btn-chip" data-preset="cold">Common Cold Pattern</button>
+          <button type="button" class="btn btn-chip" data-preset="allergy">Seasonal Allergy Pattern</button>
+          <button type="button" class="btn btn-chip" data-preset="flu">Flu-Like Pattern</button>
+          <button type="button" class="btn btn-chip" data-preset="insufficient">No-Match / Insufficient Info</button>
         </div>
       </div>
 
@@ -106,6 +118,7 @@
             <h1 id="questionnaire-heading">General &amp; Fever</h1>
             <p id="step-description" class="muted"></p>
           </div>
+          <span id="answered-badge" class="pill">0 / 11 required answered</span>
         </div>
 
         <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Questionnaire progress">
@@ -128,6 +141,30 @@
       </div>
     </section>
 
+    <!-- KNOWLEDGE BASE BROWSER VIEW -->
+    <section id="view-knowledge-base" class="view hidden" aria-labelledby="kb-heading">
+      <div class="card kb-header-card">
+        <div>
+          <p class="eyebrow">Transparent Rule Repository</p>
+          <h1 id="kb-heading">Knowledge Base (IF–THEN Rules)</h1>
+          <p class="muted">
+            Inspect every simplified educational rule used by the inference engine. Each rule
+            consists of required <strong>IF</strong> conditions (all must be true to fire) and
+            optional <strong>Supporting</strong> conditions (increase rule alignment score).
+          </p>
+        </div>
+        <div class="kb-controls no-print">
+          <label class="sr-only" for="kb-filter">Filter rules by category</label>
+          <select id="kb-filter" class="select-input">
+            <option value="all">All Categories</option>
+          </select>
+          <button type="button" id="btn-kb-start" class="btn btn-primary">Test With Questionnaire</button>
+        </div>
+      </div>
+
+      <div id="kb-rules-container" class="kb-rules-grid"></div>
+    </section>
+
     <!-- RESULTS VIEW -->
     <section id="view-results" class="view hidden" aria-labelledby="results-heading">
       <div class="results-header card">
@@ -135,32 +172,61 @@
           <p class="eyebrow">Inference Complete</p>
           <h1 id="results-heading">Educational Pattern Summary</h1>
           <p class="muted">
-            Below are the rule-based matches produced by the inference engine from your answers.
-            These are educational demonstrations, not medical diagnoses.
+            Rule-based conclusions generated from your recorded facts. These are educational
+            demonstrations, not medical diagnoses.
           </p>
         </div>
-        <div class="results-actions">
-          <button type="button" id="btn-review-answers" class="btn btn-secondary">Edit / Review Answers</button>
+        <div class="results-actions no-print">
+          <button type="button" id="btn-print" class="btn btn-secondary">Print Summary</button>
+          <button type="button" id="btn-review-answers" class="btn btn-secondary">Edit Answers</button>
           <button type="button" id="btn-restart-results" class="btn btn-primary">Start Over</button>
         </div>
       </div>
 
-      <!-- Urgent Care Banner (shown only when severe symptoms selected) -->
+      <!-- Print-only header -->
+      <div class="print-only print-meta">
+        <p><strong>Medical Diagnosis Expert System — Educational Reasoning Report</strong></p>
+        <p>Disclaimer: Academic demonstration only. Not a clinical diagnosis.</p>
+      </div>
+
+      <!-- Urgent Care Banner -->
       <div id="urgent-care-banner" class="alert alert-urgent hidden" role="alert">
         <h2>Urgent-Care Notice</h2>
         <p id="urgent-care-text"></p>
       </div>
 
-      <!-- Educational Matches -->
+      <!-- Summary Metrics -->
+      <div id="summary-metrics" class="metrics-strip" aria-label="Inference summary metrics"></div>
+
+      <!-- Visual Reasoning Pipeline -->
+      <section aria-labelledby="reasoning-heading" class="results-section card">
+        <div class="section-head-row">
+          <div>
+            <h2 id="reasoning-heading">How the System Reasoned</h2>
+            <p class="muted">Step-by-step trace from Working Memory facts through rule evaluation.</p>
+          </div>
+        </div>
+        <div id="reasoning-pipeline" class="reasoning-pipeline"></div>
+      </section>
+
+      <!-- Matched Educational Patterns -->
       <section aria-labelledby="matched-heading" class="results-section">
-        <h2 id="matched-heading">Matched Educational Patterns</h2>
+        <div class="section-head-row">
+          <div>
+            <h2 id="matched-heading">Matched Educational Patterns</h2>
+            <p class="muted">
+              Match strength reflects rule-condition coverage (75% required + 25% supporting),
+              <strong>not</strong> medical probability.
+            </p>
+          </div>
+        </div>
         <div id="matched-container"></div>
       </section>
 
-      <!-- Submitted Answers Summary -->
+      <!-- Working Memory -->
       <section aria-labelledby="answers-heading" class="results-section card">
-        <h2 id="answers-heading">Your Recorded Facts (Working Memory)</h2>
-        <p class="muted">These are the normalized facts evaluated by the inference engine.</p>
+        <h2 id="answers-heading">Collected Facts (Working Memory)</h2>
+        <p class="muted">Normalized key-value facts evaluated by the forward-chaining engine.</p>
         <dl id="facts-summary" class="facts-grid"></dl>
       </section>
 
@@ -168,14 +234,14 @@
       <section aria-labelledby="unmatched-heading" class="results-section">
         <h2 id="unmatched-heading">Rules That Did Not Match</h2>
         <p class="muted">
-          Understanding why rules did <em>not</em> fire is key to explainable expert systems.
+          Rules whose required IF-conditions were not satisfied by your current Working Memory.
         </p>
         <div id="unmatched-container" class="unmatched-grid"></div>
       </section>
     </section>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer no-print">
     <div class="container">
       <p>
         Medical Diagnosis Expert System — Academic Project Demonstration. Educational purposes only;
