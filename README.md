@@ -36,13 +36,18 @@ medical-diagnosis-expert-system/
 
 No external packages or build tools are required — only **Python 3.10+**.
 
-1. **Start the application:**
+1. **Clone the repository (or download ZIP from GitHub):**
    ```bash
-   python3 app.py
+   git clone https://github.com/krishnammandloi/medical-diagnosis-expert-system.git
+   cd medical-diagnosis-expert-system
    ```
+
+2. **Start the application:**
+   - **macOS / Linux:** `python3 app.py`
+   - **Windows:** `python app.py`
    Then open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
 
-2. **Run the unit & API integration tests:**
+3. **Run the unit & API integration tests:**
    ```bash
    python3 -m unittest discover -s tests -v
    ```
