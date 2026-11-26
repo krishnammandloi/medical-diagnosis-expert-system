@@ -1,0 +1,323 @@
+{
+  "metadata": {
+    "name": "Medical Diagnosis Expert System (Educational Demo)",
+    "version": "1.0.0",
+    "disclaimer": "Educational demonstration only. Rules are simplified academic examples and are not clinically validated medical advice."
+  },
+  "steps": [
+    {
+      "id": "general",
+      "title": "General & Fever",
+      "description": "Start with overall energy level and temperature-related symptoms."
+    },
+    {
+      "id": "respiratory",
+      "title": "Respiratory & Throat",
+      "description": "Tell us about any cough, throat, or nasal symptoms."
+    },
+    {
+      "id": "head_sensory",
+      "title": "Head, Sinus & Eyes",
+      "description": "Check any head, facial pressure, or allergy-related eye symptoms."
+    },
+    {
+      "id": "digestive_safety",
+      "title": "Digestive, Duration & Safety Check",
+      "description": "Note any stomach symptoms, duration, and severe warning signs."
+    }
+  ],
+  "questions": [
+    {
+      "id": "fever",
+      "step": "general",
+      "fact": "fever",
+      "prompt": "Do you have a fever or elevated temperature?",
+      "helpText": "Select the option that best matches your current temperature.",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No fever (normal temperature)" },
+        { "value": "mild", "label": "Mild / low-grade fever (around 37.5–38.4 °C / 99.5–101.2 °F)" },
+        { "value": "moderate", "label": "Moderate fever (38.5 °C / 101.3 °F or higher)" }
+      ]
+    },
+    {
+      "id": "fatigue",
+      "step": "general",
+      "fact": "fatigue",
+      "prompt": "Are you experiencing unusual tiredness or body aches?",
+      "helpText": "General fatigue, muscle soreness, or feeling worn out.",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No unusual tiredness or aches" },
+        { "value": "mild", "label": "Mild tiredness" },
+        { "value": "marked", "label": "Marked fatigue or widespread body aches" }
+      ]
+    },
+    {
+      "id": "chills",
+      "step": "general",
+      "fact": "chills",
+      "prompt": "Have you had chills or shivering?",
+      "type": "boolean",
+      "required": true,
+      "options": [
+        { "value": true, "label": "Yes, experiencing chills" },
+        { "value": false, "label": "No chills" }
+      ]
+    },
+    {
+      "id": "cough",
+      "step": "respiratory",
+      "fact": "cough",
+      "prompt": "Do you have a cough?",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No cough" },
+        { "value": "dry", "label": "Dry or tickly cough" },
+        { "value": "productive", "label": "Wet or mucus-producing cough" }
+      ]
+    },
+    {
+      "id": "sore_throat",
+      "step": "respiratory",
+      "fact": "sore_throat",
+      "prompt": "Do you have a sore or scratchy throat?",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No throat discomfort" },
+        { "value": "mild", "label": "Scratchy or mildly sore" },
+        { "value": "painful", "label": "Noticeably painful when swallowing" }
+      ]
+    },
+    {
+      "id": "nasal",
+      "step": "respiratory",
+      "fact": "nasal_symptoms",
+      "prompt": "Do you have a runny nose, stuffy nose, or frequent sneezing?",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No nasal symptoms" },
+        { "value": "runny_sneezing", "label": "Clear runny nose and/or sneezing" },
+        { "value": "stuffy", "label": "Thick congestion or blocked nose" }
+      ]
+    },
+    {
+      "id": "headache",
+      "step": "head_sensory",
+      "fact": "headache",
+      "prompt": "Are you experiencing a headache?",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "none", "label": "No headache" },
+        { "value": "band_like", "label": "Dull, tight, or band-like ache around forehead/temples" },
+        { "value": "general", "label": "General headache alongside other symptoms" }
+      ]
+    },
+    {
+      "id": "sinus_pressure",
+      "step": "head_sensory",
+      "fact": "sinus_pressure",
+      "prompt": "Do you feel pressure or fullness around your cheeks, eyes, or forehead?",
+      "type": "boolean",
+      "required": true,
+      "options": [
+        { "value": true, "label": "Yes, facial or sinus pressure" },
+        { "value": false, "label": "No facial pressure" }
+      ]
+    },
+    {
+      "id": "itchy_eyes",
+      "step": "head_sensory",
+      "fact": "itchy_eyes",
+      "prompt": "Are your eyes itchy, watery, or irritated?",
+      "type": "boolean",
+      "required": true,
+      "options": [
+        { "value": true, "label": "Yes, itchy or watery eyes" },
+        { "value": false, "label": "No eye irritation" }
+      ]
+    },
+    {
+      "id": "nausea",
+      "step": "digestive_safety",
+      "fact": "nausea",
+      "prompt": "Do you have nausea, stomach cramps, or an upset stomach?",
+      "type": "boolean",
+      "required": true,
+      "options": [
+        { "value": true, "label": "Yes, stomach upset or nausea" },
+        { "value": false, "label": "No stomach symptoms" }
+      ]
+    },
+    {
+      "id": "duration_days",
+      "step": "digestive_safety",
+      "fact": "duration",
+      "prompt": "How long have these symptoms been present?",
+      "type": "single",
+      "required": true,
+      "options": [
+        { "value": "1_to_3_days", "label": "1–3 days (recent onset)" },
+        { "value": "4_to_7_days", "label": "4–7 days" },
+        { "value": "over_7_days", "label": "More than 7 days" }
+      ]
+    },
+    {
+      "id": "red_flags",
+      "step": "digestive_safety",
+      "fact": "severe_symptoms",
+      "prompt": "Are you experiencing any severe warning signs? (Select all that apply, or leave unchecked if none)",
+      "helpText": "Severe symptoms require prompt evaluation by a qualified healthcare professional.",
+      "type": "multi",
+      "required": false,
+      "options": [
+        { "value": "difficulty_breathing", "label": "Difficulty breathing or shortness of breath" },
+        { "value": "chest_pain", "label": "Chest pain or pressure" },
+        { "value": "confusion", "label": "Confusion, fainting, or severe drowsiness" },
+        { "value": "persistent_high_fever", "label": "Very high fever not responding to rest" }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "R1",
+      "name": "Common Cold Pattern",
+      "category": "Upper Respiratory",
+      "description": "Mild upper-respiratory symptoms without significant fever or marked body aches.",
+      "educationalSummary": "In textbook examples, a mild combination of nasal symptoms, scratchy throat, and cough without high fever often illustrates a common cold pattern.",
+      "nextSteps": [
+        "Rest and stay hydrated with water or warm fluids.",
+        "Monitor symptoms for a few days; consult a clinician if symptoms worsen or persist."
+      ],
+      "conditions": [
+        { "fact": "nasal_symptoms", "operator": "in", "value": ["runny_sneezing", "stuffy"], "label": "Nasal congestion or runny nose is present" },
+        { "fact": "sore_throat", "operator": "in", "value": ["mild", "painful"], "label": "Sore or scratchy throat is present" },
+        { "fact": "fever", "operator": "in", "value": ["none", "mild"], "label": "Fever is absent or mild" }
+      ],
+      "supportingConditions": [
+        { "fact": "cough", "operator": "in", "value": ["dry", "productive"], "label": "Cough is present" }
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Flu-Like Viral Pattern",
+      "category": "Systemic Viral",
+      "description": "Systemic symptoms such as moderate fever, chills, and marked fatigue or body aches.",
+      "educationalSummary": "When fever, chills, and pronounced fatigue appear together, rule-based teaching models group them under a general flu-like viral pattern.",
+      "nextSteps": [
+        "Prioritize rest and adequate fluid intake.",
+        "Consult a healthcare professional for personalized guidance, especially if fever remains high."
+      ],
+      "conditions": [
+        { "fact": "fever", "operator": "equals", "value": "moderate", "label": "Moderate fever is present" },
+        { "fact": "fatigue", "operator": "equals", "value": "marked", "label": "Marked fatigue or body aches are present" },
+        { "fact": "chills", "operator": "equals", "value": true, "label": "Chills or shivering are reported" }
+      ],
+      "supportingConditions": [
+        { "fact": "cough", "operator": "equals", "value": "dry", "label": "Dry cough is present" },
+        { "fact": "headache", "operator": "in", "value": ["general", "band_like"], "label": "Headache is present" }
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Seasonal Allergy Pattern",
+      "category": "Allergic Response",
+      "description": "Clear runny nose or sneezing paired with itchy, watery eyes and no fever.",
+      "educationalSummary": "Itchy eyes combined with clear nasal symptoms and no fever is a classic textbook contrast against infectious respiratory patterns.",
+      "nextSteps": [
+        "Note potential environmental triggers such as pollen or dust.",
+        "Speak with a pharmacist or doctor about safe, appropriate options."
+      ],
+      "conditions": [
+        { "fact": "nasal_symptoms", "operator": "equals", "value": "runny_sneezing", "label": "Clear runny nose or sneezing is present" },
+        { "fact": "itchy_eyes", "operator": "equals", "value": true, "label": "Itchy or watery eyes are present" },
+        { "fact": "fever", "operator": "equals", "value": "none", "label": "No fever is present" }
+      ],
+      "supportingConditions": [
+        { "fact": "sore_throat", "operator": "in", "value": ["none", "mild"], "label": "No severe throat pain" }
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "Sinus Congestion Pattern",
+      "category": "Sinus & Facial",
+      "description": "Facial or sinus pressure combined with nasal blockage and headache.",
+      "educationalSummary": "Facial pressure plus nasal blockage is used in this demo to illustrate how localized anatomical facts narrow down a rule match.",
+      "nextSteps": [
+        "Stay hydrated and consider gentle steam inhalation for comfort.",
+        "Seek medical advice if facial pressure persists beyond 7–10 days or worsens."
+      ],
+      "conditions": [
+        { "fact": "sinus_pressure", "operator": "equals", "value": true, "label": "Facial or sinus pressure is present" },
+        { "fact": "nasal_symptoms", "operator": "equals", "value": "stuffy", "label": "Stuffy or blocked nose is present" }
+      ],
+      "supportingConditions": [
+        { "fact": "headache", "operator": "in", "value": ["general", "band_like"], "label": "Headache is present" },
+        { "fact": "duration", "operator": "in", "value": ["4_to_7_days", "over_7_days"], "label": "Symptoms lasted 4 or more days" }
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Tension-Type Headache Pattern",
+      "category": "Neurological / Stress",
+      "description": "Band-like headache without fever, sinus pressure, or respiratory symptoms.",
+      "educationalSummary": "A band-like headache in the absence of fever or sinus pressure demonstrates negative-condition matching in rule-based systems.",
+      "nextSteps": [
+        "Take a break from screens, hydrate, and rest in a quiet space.",
+        "Consult a doctor if headaches are frequent, sudden, or unusually severe."
+      ],
+      "conditions": [
+        { "fact": "headache", "operator": "equals", "value": "band_like", "label": "Dull, band-like headache is present" },
+        { "fact": "fever", "operator": "equals", "value": "none", "label": "No fever is present" },
+        { "fact": "sinus_pressure", "operator": "equals", "value": false, "label": "No sinus pressure is present" }
+      ],
+      "supportingConditions": [
+        { "fact": "fatigue", "operator": "in", "value": ["mild", "marked"], "label": "Fatigue is present" }
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "Throat Irritation Pattern",
+      "category": "Upper Respiratory",
+      "description": "Painful sore throat accompanied by fever without significant nasal congestion.",
+      "educationalSummary": "Painful swallowing with fever and minimal nasal symptoms illustrates how rules distinguish throat-focused patterns from general colds.",
+      "nextSteps": [
+        "Sip warm liquids and rest your voice.",
+        "See a healthcare professional for an actual throat examination if pain or fever persists."
+      ],
+      "conditions": [
+        { "fact": "sore_throat", "operator": "equals", "value": "painful", "label": "Noticeably painful sore throat" },
+        { "fact": "fever", "operator": "in", "value": ["mild", "moderate"], "label": "Fever is present" },
+        { "fact": "nasal_symptoms", "operator": "equals", "value": "none", "label": "No nasal congestion or runny nose" }
+      ],
+      "supportingConditions": [
+        { "fact": "fatigue", "operator": "in", "value": ["mild", "marked"], "label": "Fatigue is present" }
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "Mild Gastrointestinal Upset Pattern",
+      "category": "Digestive",
+      "description": "Nausea or stomach upset paired with fatigue and without primary respiratory symptoms.",
+      "educationalSummary": "Nausea and fatigue without cough or nasal congestion show how the inference engine separates digestive patterns from respiratory ones.",
+      "nextSteps": [
+        "Focus on small sips of water or oral rehydration fluids.",
+        "Seek medical care if you cannot keep fluids down or develop severe abdominal pain."
+      ],
+      "conditions": [
+        { "fact": "nausea", "operator": "equals", "value": true, "label": "Nausea or stomach upset is present" },
+        { "fact": "cough", "operator": "equals", "value": "none", "label": "No cough is present" }
+      ],
+      "supportingConditions": [
+        { "fact": "fatigue", "operator": "in", "value": ["mild", "marked"], "label": "Fatigue is present" },
+        { "fact": "fever", "operator": "in", "value": ["none", "mild"], "label": "Fever is absent or mild" }
+      ]
+    }
+  ]
+}

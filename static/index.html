@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Diagnosis Expert System — Educational Demo</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">ES</span>
+        <div>
+          <p class="brand-title">Medical Diagnosis Expert System</p>
+          <p class="brand-subtitle">Rule-Based Reasoning Educational Demonstration</p>
+        </div>
+      </div>
+      <nav aria-label="Primary navigation" class="header-nav">
+        <button type="button" class="nav-link" data-nav="home">Home</button>
+        <button type="button" class="nav-link" data-nav="questionnaire">Assessment</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="notice-strip" role="region" aria-label="Educational and safety notice">
+    <div class="container notice-strip-inner">
+      <p>
+        <strong>Educational Notice:</strong> This application demonstrates rule-based expert systems
+        (facts, IF–THEN rules, and forward-chaining inference). It does <strong>not</strong> provide
+        medical diagnoses or clinical advice. Always consult a qualified healthcare professional.
+      </p>
+    </div>
+  </div>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <!-- Global Error Banner -->
+    <div id="global-error" class="alert alert-warning hidden" role="alert"></div>
+
+    <!-- HOME VIEW -->
+    <section id="view-home" class="view active" aria-labelledby="home-heading">
+      <div class="hero-card card">
+        <p class="eyebrow">Expert Systems Course Project</p>
+        <h1 id="home-heading">Explore How Rule-Based Expert Systems Reason</h1>
+        <p class="lead">
+          Answer a short, guided symptom questionnaire to see how a classic
+          <strong>IF–THEN inference engine</strong> evaluates collected facts against a transparent
+          educational knowledge base and explains its conclusions.
+        </p>
+
+        <div class="cta-row">
+          <button type="button" id="btn-start" class="btn btn-primary">
+            Start Symptom Questionnaire
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-3 architecture-grid" aria-label="Expert system components">
+        <article class="card info-card">
+          <h2>1. Knowledge Base</h2>
+          <p>
+            A structured set of simplified, non-emergency educational IF–THEN rules representing
+            common symptom patterns.
+          </p>
+        </article>
+        <article class="card info-card">
+          <h2>2. Working Memory</h2>
+          <p>
+            Your questionnaire responses are validated and stored as structured facts (for example,
+            <code>fever = "mild"</code>).
+          </p>
+        </article>
+        <article class="card info-card">
+          <h2>3. Inference Engine</h2>
+          <p>
+            Evaluates every rule against your facts, explains which rules matched or failed, and
+            highlights when information is insufficient.
+          </p>
+        </article>
+      </div>
+
+      <aside class="card safety-card" aria-label="Important safety information">
+        <h2>Important Educational &amp; Urgent-Care Notice</h2>
+        <ul>
+          <li>
+            <strong>Not a Diagnostic Tool:</strong> Results are educational pattern matches only and
+            are not clinically validated.
+          </li>
+          <li>
+            <strong>Urgent-Care Guidance:</strong> If you or someone else experiences severe symptoms
+            such as difficulty breathing, chest pain, confusion, or a very high persistent fever,
+            seek immediate evaluation from a qualified medical professional or local urgent-care service.
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- QUESTIONNAIRE VIEW -->
+    <section id="view-questionnaire" class="view hidden" aria-labelledby="questionnaire-heading">
+      <div class="card questionnaire-card">
+        <div class="progress-header">
+          <div>
+            <p id="step-counter" class="eyebrow">Step 1 of 4</p>
+            <h1 id="questionnaire-heading">General &amp; Fever</h1>
+            <p id="step-description" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" aria-label="Questionnaire progress">
+          <div id="progress-fill" class="progress-fill" style="width: 25%"></div>
+        </div>
+
+        <form id="questionnaire-form" novalidate>
+          <div id="questions-container" class="questions-container"></div>
+
+          <div id="step-validation-error" class="alert alert-warning hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="button" id="btn-prev" class="btn btn-secondary">Back</button>
+            <div class="form-actions-right">
+              <button type="button" id="btn-restart-mid" class="btn btn-ghost">Restart</button>
+              <button type="submit" id="btn-next" class="btn btn-primary">Next Step</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RESULTS VIEW -->
+    <section id="view-results" class="view hidden" aria-labelledby="results-heading">
+      <div class="results-header card">
+        <div>
+          <p class="eyebrow">Inference Complete</p>
+          <h1 id="results-heading">Educational Pattern Summary</h1>
+          <p class="muted">
+            Below are the rule-based matches produced by the inference engine from your answers.
+            These are educational demonstrations, not medical diagnoses.
+          </p>
+        </div>
+        <div class="results-actions">
+          <button type="button" id="btn-review-answers" class="btn btn-secondary">Edit / Review Answers</button>
+          <button type="button" id="btn-restart-results" class="btn btn-primary">Start Over</button>
+        </div>
+      </div>
+
+      <!-- Urgent Care Banner (shown only when severe symptoms selected) -->
+      <div id="urgent-care-banner" class="alert alert-urgent hidden" role="alert">
+        <h2>Urgent-Care Notice</h2>
+        <p id="urgent-care-text"></p>
+      </div>
+
+      <!-- Educational Matches -->
+      <section aria-labelledby="matched-heading" class="results-section">
+        <h2 id="matched-heading">Matched Educational Patterns</h2>
+        <div id="matched-container"></div>
+      </section>
+
+      <!-- Submitted Answers Summary -->
+      <section aria-labelledby="answers-heading" class="results-section card">
+        <h2 id="answers-heading">Your Recorded Facts (Working Memory)</h2>
+        <p class="muted">These are the normalized facts evaluated by the inference engine.</p>
+        <dl id="facts-summary" class="facts-grid"></dl>
+      </section>
+
+      <!-- Unmatched Rules -->
+      <section aria-labelledby="unmatched-heading" class="results-section">
+        <h2 id="unmatched-heading">Rules That Did Not Match</h2>
+        <p class="muted">
+          Understanding why rules did <em>not</em> fire is key to explainable expert systems.
+        </p>
+        <div id="unmatched-container" class="unmatched-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        Medical Diagnosis Expert System — Academic Project Demonstration. Educational purposes only;
+        not for clinical use.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
